@@ -6,7 +6,7 @@ import { clientEnv } from "./env";
  */
 export const siteConfig = {
   name: "MAXDRIVE",
-  legalName: "MAXDRIVE Autoparts & Service",
+  legalName: "Maxdrive Autoparts & Service",
   tagline: "Parts that fit. Service you trust.",
   description:
     "Genuine and OEM-grade auto parts matched to your vehicle, plus certified workshop servicing. Shop online or book a service.",

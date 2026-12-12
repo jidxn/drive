@@ -28,10 +28,33 @@ const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.url({ protocol: /^https?$/ }).transform(trimSlash),
 });
 
+const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgresql:// connection string" });
+
+/**
+ * Server variables. Everything except NEON_AUTH_COOKIE_SECRET is written by
+ * `neon env pull` / `neon deploy` from the linked Neon branch.
+ */
 const serverSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   /** Git SHA of the deployed commit (Vercel or Netlify), shown by /api/health. */
   COMMIT_SHA: z.string().optional(),
+
+  // Postgres
+  /** Pooled (PgBouncer) URL, used by the app at runtime. */
+  DATABASE_URL: postgresUrl,
+  /** Direct URL, used by drizzle-kit for migrations. Not needed at runtime. */
+  DATABASE_URL_UNPOOLED: postgresUrl.optional(),
+
+  // Neon Auth (managed Better Auth)
+  NEON_AUTH_BASE_URL: z.url({ protocol: /^https$/ }),
+  /** Signs the session-data cookie. Not created by Neon: generate with `openssl rand -base64 32`. */
+  NEON_AUTH_COOKIE_SECRET: z.string().min(32, "must be at least 32 characters (openssl rand -base64 32)"),
+
+  // Object storage (S3-compatible). Standard AWS names, so the AWS SDK reads them too.
+  AWS_ENDPOINT_URL_S3: z.url({ protocol: /^https$/ }),
+  AWS_ACCESS_KEY_ID: z.string().min(1),
+  AWS_SECRET_ACCESS_KEY: z.string().min(1),
+  AWS_REGION: z.string().min(1),
 });
 
 function format(error: z.ZodError) {
@@ -60,6 +83,14 @@ export function serverEnv(): ServerEnv {
     {
       NODE_ENV: process.env.NODE_ENV,
       COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF || undefined,
+      DATABASE_URL: process.env.DATABASE_URL,
+      DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || undefined,
+      NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL,
+      NEON_AUTH_COOKIE_SECRET: process.env.NEON_AUTH_COOKIE_SECRET,
+      AWS_ENDPOINT_URL_S3: process.env.AWS_ENDPOINT_URL_S3,
+      AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+      AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+      AWS_REGION: process.env.AWS_REGION,
     },
     "server",
   );
