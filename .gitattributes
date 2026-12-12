@@ -1,0 +1,13 @@
+# Always use LF in the repo and the working tree, matching Prettier's "endOfLine": "lf".
+* text=auto eol=lf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
