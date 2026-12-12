@@ -15,3 +15,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# MAXDRIVE: notes for coding agents
+
+This is a from-scratch rebuild of MAXDRIVE, deployed after every step.
+
+- Plan: `docs/REBUILD_GUIDE.md`. Progress log: `docs/PROGRESS.md`.
+- Reference implementation (read, don't bulk-copy): `C:\Users\hp\Desktop\projects\maxdrive`.
+
+## Next.js 16 conventions used here
+
+- **Cache Components is on** (`cacheComponents: true`). Data is dynamic by default; cache with
+  `"use cache"` + `cacheLife`. Route segment configs (`dynamic`, `revalidate`, `runtime`) are not
+  supported. Per-request work in a route handler with no request-time API calls `await connection()`.
+- `src/proxy.ts` (not `middleware.ts`) is an optimistic redirect only, never the security boundary.
+- `params`, `searchParams`, `cookies()` and `headers()` are async.
+- No `next lint`. Use `npm run lint` (ESLint flat config). `npm run check` runs typecheck, lint and Prettier.
+
+## Project rules
+
+- Read env vars only through `src/shared/config/env.ts` (`serverEnv()` / `clientEnv`), never `process.env` directly.
+- Every mutating server action calls `requireUser()` / `requireCan(permission)` first. Server actions are public endpoints.
+- Logic that must not be network-callable goes in modules without `"use server"`, marked `import "server-only"`.
+- UI uses the design tokens in `src/app/globals.css`. No hard-coded colours.
+- Secrets never go in `NEXT_PUBLIC_*` variables and are never committed.
