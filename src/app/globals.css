@@ -37,6 +37,11 @@
   --elev-pop: 0 24px 60px -20px rgba(10, 19, 37, 0.25);
   --glow-1: rgba(37, 99, 235, 0.12);
   --glow-2: rgba(125, 211, 252, 0.18);
+
+  /* Loading skeletons: a cool base with a bright, brand-tinted wave sweeping across. */
+  --skeleton: #e3ebf7;
+  --skeleton-wave: rgba(255, 255, 255, 1);
+  --skeleton-glint: rgba(37, 99, 235, 0.05);
 }
 
 [data-theme="dark"] {
@@ -73,6 +78,11 @@
   --elev-pop: 0 24px 60px -16px rgba(0, 0, 0, 0.95);
   --glow-1: rgba(56, 189, 248, 0.22);
   --glow-2: rgba(37, 99, 235, 0.18);
+
+  /* Loading skeletons */
+  --skeleton: #131e2c;
+  --skeleton-wave: rgba(150, 205, 255, 0.28);
+  --skeleton-glint: rgba(56, 189, 248, 0.14);
 }
 
 @theme inline {
@@ -82,6 +92,7 @@
   /* Base */
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-skeleton: var(--skeleton);
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -132,17 +143,17 @@
   --shadow-pop: var(--elev-pop);
 
   --animate-marquee: marquee 30s linear infinite;
-  /* Slow, shallow "breathing" for loading skeletons (gentler than animate-pulse). */
-  --animate-skeleton: skeleton-breathe 2.8s ease-in-out infinite;
+  /* Loading skeletons: a light wave sweeps left to right, then rests briefly. */
+  --animate-skeleton-wave: skeleton-wave 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 
-  @keyframes skeleton-breathe {
-    0%,
-    100% {
-      opacity: 1;
+  @keyframes skeleton-wave {
+    0% {
+      transform: translateX(-100%);
     }
 
-    50% {
-      opacity: 0.6;
+    70%,
+    100% {
+      transform: translateX(100%);
     }
   }
 
@@ -162,6 +173,37 @@
   background-image:
     radial-gradient(700px 420px at 85% 30%, var(--glow-1), transparent 65%),
     radial-gradient(500px 300px at 10% 110%, var(--glow-2), transparent 70%);
+}
+
+/*
+ * Loading skeleton with a shimmer wave. The wave is a ::after layer moved with
+ * transform (GPU-composited, no repaints). A thin top highlight gives the block
+ * a soft, glassy edge. The wave deliberately runs even with reduced motion on
+ * (product decision); see the exemption in the base layer below.
+ */
+@utility skeleton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--skeleton);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--skeleton-wave) 40%, transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      100deg,
+      transparent 10%,
+      var(--skeleton-glint) 32%,
+      var(--skeleton-wave) 50%,
+      var(--skeleton-glint) 68%,
+      transparent 90%
+    );
+    animation: var(--animate-skeleton-wave);
+    will-change: transform;
+  }
 }
 
 @layer base {
@@ -195,6 +237,12 @@
     *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+    }
+
+    /* Exemption: loading skeletons keep their wave (product decision). Must live in
+       this layer with higher specificity to beat the rule above. */
+    .skeleton::after {
+      animation-duration: 2.2s !important;
     }
   }
 }

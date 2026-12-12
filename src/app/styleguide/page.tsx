@@ -157,7 +157,7 @@ export default function StyleguidePage() {
             <Card>
               <CardHeader>
                 <CardTitle>Loading state</CardTitle>
-                <CardDescription>Skeletons use the gentle breathe animation.</CardDescription>
+                <CardDescription>Skeletons shimmer with a soft light wave.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <Skeleton className="h-5 w-2/3" />
