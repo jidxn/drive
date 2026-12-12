@@ -76,7 +76,10 @@ const sessionServer = createAuthServer({
  * `connection()` first marks the caller as request-time, so Cache Components
  * doesn't try (and fail) to prerender it at build time.
  */
-export async function getSession() {
+export async function getSession({ fresh = false }: { fresh?: boolean } = {}) {
   await connection();
-  return sessionServer.getSession();
+  // fresh: ask Neon instead of trusting the signed session cookie (up to
+  // SESSION_DATA_TTL old), so a just-revoked session is refused. Used by staff
+  // guards in server actions; costs one upstream call.
+  return fresh ? sessionServer.getSession({ query: { disableCookieCache: "true" } }) : sessionServer.getSession();
 }

@@ -35,7 +35,8 @@ function createPool() {
   return pool;
 }
 
-const pool = (globalForDb.__maxdrivePool ??= createPool());
+/** Exported for scripts that must close it when done (`await pool.end()`). */
+export const pool = (globalForDb.__maxdrivePool ??= createPool());
 
 export const db = drizzle({ client: pool, schema });
 

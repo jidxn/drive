@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/shared/components/app/theme-toggle";
 import { UserMenu } from "@/shared/components/app/user-menu";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { getCurrentUser } from "@/shared/authz/session";
+import { getCurrentUser, getStaffContext } from "@/shared/authz/session";
 
 /**
  * Storefront header. Step 9 adds navigation, search and the cart.
@@ -33,7 +33,10 @@ export function SiteHeader() {
 
 async function HeaderUser() {
   const user = await getCurrentUser();
-  if (user) return <UserMenu user={{ name: user.name, email: user.email, photoUrl: user.photoUrl }} />;
+  if (user) {
+    const staff = await getStaffContext();
+    return <UserMenu user={{ name: user.name, email: user.email, photoUrl: user.photoUrl, isStaff: !!staff }} />;
+  }
   return (
     <Button asChild size="sm">
       <Link href="/sign-in">Sign in</Link>

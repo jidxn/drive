@@ -8,6 +8,13 @@
       "when": 1797043596573,
       "tag": "0000_app_user",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797055091940,
+      "tag": "0001_staff_roles",
+      "breakpoints": true
     }
   ]
 }

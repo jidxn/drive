@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, ShieldCheck, User } from "lucide-react";
+import { LayoutDashboard, LogOut, ShieldCheck, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/
 import { authClient } from "@/shared/lib/auth/client";
 import { cn } from "@/shared/lib/utils";
 
-export type MenuUser = { name: string | null; email: string | null; photoUrl: string | null };
+export type MenuUser = { name: string | null; email: string | null; photoUrl: string | null; isStaff?: boolean };
 
 export function initials(name: string | null, email: string | null) {
   const src = (name || email || "?").trim();
@@ -56,6 +56,7 @@ export function UserMenu({ user }: { user: MenuUser }) {
   }
 
   const links = [
+    ...(user.isStaff ? [{ href: "/admin", label: "Admin dashboard", icon: LayoutDashboard }] : []),
     { href: "/account", label: "My account", icon: User },
     { href: "/account/security", label: "Sign-in & security", icon: ShieldCheck },
   ];

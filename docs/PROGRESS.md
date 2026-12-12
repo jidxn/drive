@@ -2,6 +2,43 @@
 
 One entry per step: date, what landed, bugs found. The plan is in `REBUILD_GUIDE.md`.
 
+## Step 5: Staff roles and the admin gate (2026-12-12), verified locally, waiting to deploy
+
+- **Data:** `shared/authz/permissions.ts` (the matrix), `schema/staff.ts` and migration `0001_staff_roles` (applied
+  to Neon). `scripts/seed.ts` (`db:seed`, also run by `vercel-build`) and `scripts/grant-owner.ts`
+  (`db:grant-owner`). Seeding twice leaves 6 roles, 19 permissions, 63 grants.
+- **Guards:** `getStaffContext()` and `requireStaffPage()` in `shared/authz/session.ts`; `requireStaff()`,
+  `requireCan()` and `can()` in `shared/authz/can.ts`; `writeAudit()` in `shared/authz/audit.ts`.
+  `getSession({ fresh: true })` skips the 60s session-cookie cache for staff actions and the invite page.
+- **UI:** `/admin` layout and shell (permission-filtered nav, "Soon" items, skeleton shell), `/admin` overview
+  (your role and permissions), `/admin/team` (invite, roles, remove, revoke, activity), `/invite/[token]`, an
+  "Admin dashboard" link in the user menu for staff, and a `NativeSelect` UI component. Fixed headings plus shaped
+  skeletons throughout.
+- **Smoke test:** now also checks the roles match the matrix and that `/admin` redirects when signed out.
+- **Found while testing:**
+  1. The `/admin` page didn't get the layout's title template (a page in the same segment as the layout doesn't).
+     It now sets an absolute title.
+  2. After verifying an email, the cached session still said "unverified" for up to a minute, which would hide the
+     Join button. The invite page and `acceptInvitation` read the session fresh.
+  3. Next renders a page alongside its layout, so a layout-only gate still streams the page's fixed text to a
+     customer. No data leaks because every section and action checks permissions itself (as the Next auth guide
+     recommends). Documented in the guide.
+- **Verified** on a local production build (port 3126) with three test accounts (since deleted):
+  - Signed out: `/admin/team` redirects to sign-in. Customer: 404 on `/admin` and `/admin/team`; calling
+    `createInvitation` directly returns "only available to MAXDRIVE staff".
+  - Owner (via `db:grant-owner`): created a Cashier invitation and copied the link. The invitee signed in from the
+    link (email prefilled, returned to the invite), saw the verify-email step, then (verified in SQL) joined and landed
+    on `/admin` with only Overview, Products, Inventory, Orders, Customers and Bookings. Calling `createInvitation`
+    as the Cashier returned "You don't have permission".
+  - The Owner changed the role to Technician and then removed the member; `audit_log` has invite, join,
+    role_change and remove rows, and Recent activity shows them.
+  - `npm run check`, `npm run build` and the smoke test (18 checks) pass.
+- **Not tested:** a real invitee verifying with an emailed code; anything on production yet.
+- **Note:** locally, actions take several seconds because each new database connection goes through this machine's
+  network proxy to Neon (one connect timed out once). On Vercel, next to Neon, this should be far quicker.
+- **To deploy:** merge, let Vercel build (it migrates and seeds), then run `npm run db:grant-owner -- <owner email>`
+  against production.
+
 ## Step 4: Authentication UI and guards (2026-12-12), verified locally, waiting to deploy
 
 Builds on Step 3 (committed as `98015cc`, but production still serves `4a99334`: the Vercel build likely fails until the Neon env vars are set).

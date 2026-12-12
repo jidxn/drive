@@ -61,6 +61,34 @@ async function main() {
     assert(!found, "row survived a rolled-back transaction");
   });
 
+  console.log("Staff roles (db:seed)");
+  await step("roles and permissions match the matrix", async () => {
+    const { ROLE_NAMES, ROLE_PERMISSIONS, PERMISSION_KEYS } = await import("@/shared/authz/permissions");
+    const rows = await db.query.role.findMany({
+      with: { rolePermissions: { with: { permission: { columns: { key: true } } } } },
+    });
+    assert(
+      rows.length === ROLE_NAMES.length,
+      `expected ${ROLE_NAMES.length} roles, found ${rows.length}. Run npm run db:seed`,
+    );
+    for (const r of rows) {
+      const got = r.rolePermissions
+        .map((rp) => rp.permission.key)
+        .sort()
+        .join(",");
+      const want = [...ROLE_PERMISSIONS[r.name]].sort().join(",");
+      assert(got === want, `${r.name} permissions differ from the matrix. Run npm run db:seed`);
+    }
+    return `${rows.length} roles, ${PERMISSION_KEYS.length} permissions`;
+  });
+
+  if (appUrl) {
+    await step("/admin redirects to sign-in when signed out", async () => {
+      const res = await fetch(`${appUrl}/admin`, { redirect: "manual" });
+      assert(res.status === 307 && res.headers.get("location")?.startsWith("/sign-in"), `got ${res.status}`);
+    });
+  }
+
   console.log("Object storage (S3 client, bucket 'uploads')");
   const key = `smoke/${tag}.txt`;
   const body = `MAXDRIVE smoke test ${tag}`;

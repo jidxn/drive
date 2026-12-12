@@ -150,14 +150,15 @@ see `PROGRESS.md`.
 - **Email:** Neon's shared sender is fine for testing. Production needs custom SMTP (Neon Auth production checklist).
 - **`shared/authz/session.ts`:** `getCurrentUser()` wraps `getSession()` in React `cache()` and upserts the `app_user`
   mirror keyed by the Neon Auth user id (`auth_uid`). Our own profile fields (phone, and later addresses) live there.
-- **`shared/authz/can.ts`:** `requireUser()` now; `requireStaff` and `requireCan` come in Step 5.
+- **`shared/authz/can.ts`:** `requireUser()` for server actions (Step 5 adds the staff guards).
 - **`src/proxy.ts`:** cookie-exists redirect for `/account/*` and `/admin/*` to `/sign-in?next=…`, plus the OAuth
   callback. Every page, action and route still verifies the session itself.
 - **`shared/lib/safe-redirect.ts`:** `?next=` allows only same-site relative paths (no open redirects).
 - Header user menu, `/account` (profile: name and phone through the `updateProfile` server action), and
   `/account/security` (change password, sessions list, sign out one device, other devices, or everywhere). Auth pages are `noindex`.
 - **Session cache:** the SDK trusts a signed session cookie for `sessionDataTtl` seconds without asking Neon. We set it
-  to 60, so a session revoked from another device keeps working for up to a minute. Staff actions in Step 5 should bypass it.
+  to 60, so a session revoked from another device keeps working for up to a minute. Staff guards in server actions
+  bypass it (`getSession({ fresh: true })`).
 
 **Test checklist (production URL, then a phone):**
 
@@ -170,21 +171,52 @@ see `PROGRESS.md`.
 
 ---
 
-## Step 5: Staff roles and the admin gate (1–2 days)
+## Step 5: Staff roles and the admin gate
 
-- Schema: `role`, `permission`, `role_permission`, `staff_member`, `invitation`, `audit_log` (from the old `schema/users.ts`),
-  referencing `app_user`.
-- Seed script: the **6 roles and 19 permissions** from the old `seed.ts`. It must be safe to run twice.
-- `db:grant-owner <email>` script to make the first owner.
-- `getStaffContext()`, `requireStaff()`, `requireCan(permission)` and `can()`.
-- `/admin` layout: no staff membership gives 404 or a redirect. Show an empty admin shell with a nav that only lists what your permissions allow.
-- Invitations: `/invite/[token]` lets someone sign in with the invited email and creates their `staff_member` row.
+Built and verified locally; see `PROGRESS.md`.
 
-✅ **Done when:**
+- **Permission matrix** in `shared/authz/permissions.ts`: the **6 roles and 19 permissions** (from the old app),
+  role descriptions, and `canAssignRole()` (only an Owner grants, changes or removes Owner). It's plain data, so the
+  UI can import the types and labels.
+- **Schema** `schema/staff.ts` (migration `0001_staff_roles`): `role`, `permission`, `role_permission`,
+  `staff_member` (one per `app_user`), `invitation`, and `audit_log`. Invitations store only the **SHA-256 of the
+  token**, so a database leak can't be turned into working invite links. Audit rows keep the actor's id and email as
+  plain data, so the trail survives a user's deletion.
+- **`npm run db:seed`** syncs the tables to the matrix (upserts, replaces each role's grants in one transaction). It
+  runs on every Vercel build after `drizzle-kit migrate`, so the matrix in code is always what production enforces.
+- **`npm run db:grant-owner -- <email>`** makes the first Owner: sign up on the site first, open any page while
+  signed in, then run it. It's recorded in `audit_log`.
+- **Guards:**
+  - `getStaffContext()` (cached per request): role and permission set, or null. Staff means "has a
+    `staff_member` row", nothing else.
+  - `requireStaffPage(returnTo, permission?)` for pages: signed out goes to sign-in; non-staff or a missing
+    permission gets a 404, so the admin doesn't reveal itself.
+  - `requireStaff()` and `requireCan(permission)` for server actions check the session with Neon directly (no cookie
+    cache). `can()` is for show/hide decisions only.
+- **Layouts aren't the security boundary.** Next renders a layout and its page in parallel and doesn't re-run layouts
+  on navigation, so the `/admin` layout gate is for the shell only. Every admin page section that reads data, and
+  every action, checks permissions itself. Fixed headings may reach a non-staff browser in the stream; data never does.
+- **Admin shell:** sidebar nav filtered by permission (`features/admin/shell/nav.ts`); items for later steps show as
+  "Soon". Staff get an "Admin dashboard" link in the user menu.
+- **Team page** `/admin/team` (`users.invite`): invite by email and role (the link is shown once to copy; emailing
+  it comes with Step 14), change roles and remove members (`users.remove`), revoke invitations, recent activity. Rules:
+  no changing or removing yourself, never fewer than one Owner (serialised with an advisory lock).
+- **`/invite/[token]`:** signed out it offers sign-up or sign-in with the invited email; signed in with that email and
+  verified, a **Join the team** button (a POST, so link previews can't accept it). Claiming the invitation is atomic,
+  and an existing staff member's role is never changed by an invitation.
 
-- [ ] The owner can open `/admin`. A normal customer account gets turned away, even by typing the URL directly.
-- [ ] An invited staff member joins with the right role and only sees their nav items.
-- [ ] Role changes are written to `audit_log`.
+✅ **Done when** (verified locally on a production build):
+
+- [x] The owner can open `/admin`. A customer gets a 404 even by typing the URL, and their direct calls to team
+      actions are refused.
+- [x] An invited staff member joins with the right role and only sees their nav items.
+- [x] Invitations, joins, role changes and removals are written to `audit_log`.
+
+**Test checklist (production URL):**
+
+- [ ] `npm run db:grant-owner -- <your email>` against production, then `/admin` opens.
+- [ ] Invite a second address as Cashier, accept it from another browser, and check the nav.
+- [ ] Change that person's role and see it in Recent activity.
 
 ---
 

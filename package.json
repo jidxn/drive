@@ -11,12 +11,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check",
-    "vercel-build": "drizzle-kit migrate && next build",
+    "vercel-build": "drizzle-kit migrate && tsx --conditions=react-server scripts/seed.ts && next build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:check": "drizzle-kit check",
-    "smoke": "tsx --conditions=react-server scripts/smoke.ts"
+    "smoke": "tsx --conditions=react-server scripts/smoke.ts",
+    "db:seed": "tsx --conditions=react-server scripts/seed.ts",
+    "db:grant-owner": "tsx --conditions=react-server scripts/grant-owner.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
