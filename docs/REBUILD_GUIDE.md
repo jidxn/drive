@@ -137,29 +137,35 @@ Previews: create a long-lived Neon `dev` branch and use its env for Vercel **Pre
 
 ## Step 4: Authentication UI and guards (2 days) ⚠️ the most important step
 
-The auth _server_ exists (Step 3). This step builds the user-facing flows and the guards.
+The auth _server_ exists (Step 3). This step builds the user-facing flows and the guards. Built and verified locally;
+see `PROGRESS.md`.
 
-- **Pages** in the Horizon design: `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`, built on `authClient`
-  (`signIn.email`, `signUp.email`, `signIn.social`, `requestPasswordReset`). Port the look of the old `auth-form.tsx`.
-  (Better Auth UI's shadcn components are an option, but they need restyling to Horizon.)
-- **Google sign-in:** enable the provider in Neon Auth with our own Google OAuth client for production.
+- **Pages** in the Horizon design, built on `authClient`: `/sign-in`, `/sign-up` (`signIn.email`, `signUp.email`,
+  `signIn.social`) and `/forgot-password`. The reset is a single page using an **emailed code**
+  (`emailOtp.requestPasswordReset` then `emailOtp.resetPassword`): codes work on Neon's shared sender, while reset
+  links would need custom SMTP. No `/reset-password` page is needed.
+- **Google sign-in:** returns through `/auth/callback?next=…`, where `src/proxy.ts` runs `auth.middleware()` to exchange
+  Neon's one-time verifier for the session cookie. Production needs our own Google OAuth client (Neon's shared keys are
+  for development) and the production origin as a **trusted domain**.
 - **Email:** Neon's shared sender is fine for testing. Production needs custom SMTP (Neon Auth production checklist).
 - **`shared/authz/session.ts`:** `getCurrentUser()` wraps `getSession()` in React `cache()` and upserts the `app_user`
-  mirror keyed by the Neon Auth user id (`auth_uid`). Store our own profile fields there, not in `neon_auth`.
+  mirror keyed by the Neon Auth user id (`auth_uid`). Our own profile fields (phone, and later addresses) live there.
 - **`shared/authz/can.ts`:** `requireUser()` now; `requireStaff` and `requireCan` come in Step 5.
-- **`src/proxy.ts`:** optimistic redirect for `/account/*` and `/admin/*` only (`auth.middleware` with a narrow
-  matcher, or a cookie-exists check). Every page, action and route still verifies the session itself.
-- **`?redirectTo=` / `?next=`:** allow only relative paths starting with a single `/` (no open redirects).
-- Header user menu, `/account` (profile), and `/account/security` (change password, sessions list, "sign out everywhere"
-  via `revokeOtherSessions`). Auth pages are `noindex`.
+- **`src/proxy.ts`:** cookie-exists redirect for `/account/*` and `/admin/*` to `/sign-in?next=…`, plus the OAuth
+  callback. Every page, action and route still verifies the session itself.
+- **`shared/lib/safe-redirect.ts`:** `?next=` allows only same-site relative paths (no open redirects).
+- Header user menu, `/account` (profile: name and phone through the `updateProfile` server action), and
+  `/account/security` (change password, sessions list, sign out one device, other devices, or everywhere). Auth pages are `noindex`.
+- **Session cache:** the SDK trusts a signed session cookie for `sessionDataTtl` seconds without asking Neon. We set it
+  to 60, so a session revoked from another device keeps working for up to a minute. Staff actions in Step 5 should bypass it.
 
 **Test checklist (production URL, then a phone):**
 
 - [ ] Sign up, sign out, and sign back in with email and Google. An `app_user` row appears for the new user.
-- [ ] `/account` while signed out goes to sign-in and returns there afterwards. `?redirectTo=https://evil.com` stays on-site.
+- [ ] `/account` while signed out goes to sign-in and returns there afterwards. `?next=//evil.example` stays on-site.
 - [ ] Session cookies are HttpOnly, Secure and SameSite=Lax. Tampering with them logs you out cleanly (no 500).
-- [ ] "Sign out everywhere" logs out a second browser.
-- [ ] The password-reset email arrives and the reset works.
+- [ ] "Sign out everywhere" logs out a second browser (within a minute, because of the session cache).
+- [ ] The password-reset code arrives and the reset works.
 - [ ] A server action called while signed out returns "You must be signed in."
 
 ---

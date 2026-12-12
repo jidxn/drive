@@ -2,6 +2,48 @@
 
 One entry per step: date, what landed, bugs found. The plan is in `REBUILD_GUIDE.md`.
 
+## Step 4: Authentication UI and guards (2026-12-12), verified locally, waiting to deploy
+
+Builds on Step 3 (committed as `98015cc`, but production still serves `4a99334`: the Vercel build likely fails until the Neon env vars are set).
+
+- **Guards:**
+  - `shared/authz/session.ts`: `getCurrentUser()` (React `cache()`; creates the `app_user` row on first sight and keeps its email in step) and `requireUserPage(next)`.
+  - `shared/authz/can.ts`: `requireUser()` for server actions.
+  - `shared/lib/safe-redirect.ts`: only same-site relative `next` values.
+- **`src/proxy.ts`:**
+  - Cookie-exists redirect for `/account/*` and `/admin/*` to `/sign-in?next=…`.
+  - `/auth/callback` goes through `auth.middleware()` to finish Google sign-in.
+- **Pages:**
+  - `(auth)` layout in the Horizon design: `/sign-in`, `/sign-up`, `/forgot-password` (emailed code plus new password). All `noindex`.
+  - `/auth/callback`.
+  - `(storefront)` layout with a header showing the user menu or a Sign in button.
+  - `/account` (name and phone through the `updateProfile` action) and `/account/security` (change password, sessions, sign out one, others or everywhere).
+- **Bugs found while testing in the browser, all fixed:**
+  1. The current device lost its "This device" badge, which offered a "Sign out" button on your own session. The Neon client replaces `session.token` with a JWT and serves `getSession()` from an in-memory cache, which is stale after a password change rotates the session. The panel now reads the session id from `/api/auth/get-session?disableCookieCache=true`.
+  2. "Sign out everywhere" left this browser signed in. Neon revoked the session, but the SDK trusts its signed session cookie for 5 minutes. The button now also calls `signOut()`, and `sessionDataTtl` is 60s, so revocations reach other devices within a minute.
+  3. Cache Components: `/auth/callback` read `searchParams` outside `<Suspense>` and failed the build.
+  4. Lint `react-hooks/set-state-in-effect` in the sessions loader.
+- **Verified** on a local production build (port 3126):
+  - Signed out, `/account/security` redirects to `/sign-in?next=%2Faccount%2Fsecurity`. Sign-up returns there.
+  - The `app_user` row is linked to `neon_auth.user`.
+  - Profile save updates `app_user` and the Neon Auth name; a bad phone number shows a field error from the server.
+  - Sign-out gives `/api/me` 401. A wrong password shows an alert.
+  - `?next=//evil.example/x` lands on `/account`. A signed-in visit to `/sign-in` redirects to `next`.
+  - Password change revokes other sessions, and the new password signs in.
+  - "Sign out everywhere" ends this session too.
+  - A reset code request is accepted, and a wrong code gets a clear error.
+  - Google sign-in reaches accounts.google.com.
+  - Forged cookies: `/account` redirects to sign-in, `/api/me` returns 401, and no 500s.
+  - Session cookies are not readable from JavaScript (HttpOnly).
+  - No overflow at 375px. Server log clean. `npm run smoke` passes 16/16. The test account was deleted.
+- **Not verified yet:**
+  - Completing Google sign-in and the callback (needs a real Google account).
+  - Receiving the reset email.
+  - A second browser being signed out.
+  - A server action called while signed out. `requireUser()` covers it, but it hasn't been called live.
+  - Secure and SameSite flags on production HTTPS.
+- **Before deploying:** everything in Step 3's to-do list, especially the trusted domain `https://maxdriveparts.vercel.app` (Google sign-in fails without it).
+
 ## Step 3: Neon foundation (2026-12-12), verified locally, waiting to deploy
 
 Branch `step-3-database`. **Stack change:** Neon now provides Postgres, Auth and Object Storage. No Firebase, no R2.
