@@ -42,7 +42,7 @@ Builds on Step 3 (committed as `98015cc`, but production still serves `4a99334`:
   - A second browser being signed out.
   - A server action called while signed out. `requireUser()` covers it, but it hasn't been called live.
   - Secure and SameSite flags on production HTTPS.
-- **Before deploying:** everything in Step 3's to-do list, especially the trusted domain `https://maxdriveparts.vercel.app` (Google sign-in fails without it).
+- **Production fix (2026-12-12):** every auth call on production returned 403 (`INVALID_ORIGIN`, and `INVALID_CALLBACKURL` for Google) because the Neon branch had no trusted domains, only localhost. Added `https://maxdriveparts.vercel.app` with `neon neon-auth domain add`. The production smoke test then passed. Any new origin (custom domain, preview URLs) must be added the same way.
 
 ## Step 3: Neon foundation (2026-12-12), verified locally, waiting to deploy
 
@@ -74,7 +74,7 @@ Branch `step-3-database`. **Stack change:** Neon now provides Postgres, Auth and
     unsigned GET refused (403) and delete; auth sign-up, `/api/me`, sign-out, wrong password (401), sign-in, user in `neon_auth`, and cleanup.
 - `npm audit`: 4 moderate findings in drizzle-kit's bundled esbuild (dev only, affects esbuild's serve mode, which we don't use).
   The suggested `--force` fix downgrades drizzle-kit, so it was not applied.
-- **Still to do:** add the env vars to Vercel, add the trusted domain in Neon Auth, deploy, and run the smoke test against production.
+- **Done:** env vars are in Vercel, the trusted domain is added, and the app is deployed. The production smoke test passes.
 
 ## Step 2: Design foundation (2026-12-12), ✅ live
 

@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { ChangePasswordForm } from "@/features/auth/client/change-password-form";
 import { SessionsPanel } from "@/features/auth/client/sessions-panel";
 import { Message } from "@/shared/components/common/message";
+import { ButtonSkeleton, FieldSkeleton, LoadingRegion } from "@/shared/components/common/skeletons";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 import { requireUserPage } from "@/shared/authz/session";
 import { db } from "@/shared/db";
 
@@ -63,17 +63,13 @@ async function PasswordSection() {
   return <ChangePasswordForm />;
 }
 
-/** Same shape as the form: two labelled fields side by side, then the button. */
+/** Same shape as the form: two fields side by side (new password has a hint), then the button. */
 function PasswordFormSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2" aria-busy="true" aria-label="Loading">
-      {[0, 1].map((i) => (
-        <div key={i} className="space-y-2">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-11 w-full" />
-        </div>
-      ))}
-      <Skeleton className="h-10 w-44 rounded-full sm:col-span-2" />
-    </div>
+    <LoadingRegion label="Loading" className="grid gap-4 sm:grid-cols-2">
+      <FieldSkeleton />
+      <FieldSkeleton hint />
+      <ButtonSkeleton className="w-44 sm:col-span-2" />
+    </LoadingRegion>
   );
 }

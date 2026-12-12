@@ -205,7 +205,7 @@ export default function StyleguidePage() {
         <Section title="Surfaces">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl bg-surface-2 p-6 text-sm">surface-2 fill</div>
-            <div className="rounded-xl bg-card p-6 text-sm shadow-card">card + shadow-card</div>
+            <div className="rounded-card bg-card p-6 text-sm shadow-card">card + shadow-card</div>
             <div className="rounded-xl bg-card p-6 text-sm shadow-pop">card + shadow-pop</div>
           </div>
         </Section>

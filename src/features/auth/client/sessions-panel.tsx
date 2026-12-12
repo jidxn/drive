@@ -6,8 +6,14 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Message } from "@/shared/components/common/message";
 import { Badge } from "@/shared/components/ui/badge";
+import {
+  BadgeSkeleton,
+  ButtonSkeleton,
+  IconSkeleton,
+  LoadingRegion,
+  TextSkeleton,
+} from "@/shared/components/common/skeletons";
 import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
 import { authClient } from "@/shared/lib/auth/client";
 
 import { useAuthAction } from "./use-auth-action";
@@ -62,26 +68,35 @@ async function fetchSessions(): Promise<{ list: SessionRow[]; currentId: string 
   return { list: (list.data as SessionRow[] | null) ?? [], currentId };
 }
 
-/** Same shape as the loaded list: device rows, then the two action buttons. */
+/**
+ * Same shape as the loaded list: device rows (icon, name, "This device" badge on
+ * the first, date, a small Sign out button on the others), then the two buttons.
+ */
 function SessionsSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading your devices">
+    <LoadingRegion label="Loading your devices" className="space-y-4">
       <div className="divide-y divide-border rounded-lg border border-border">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex items-center gap-3 p-3">
-            <Skeleton className="size-5 shrink-0 rounded-sm" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-3 w-48" />
+        {[true, false].map((current) => (
+          <div key={String(current)} className="flex items-center justify-between gap-3 p-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <IconSkeleton />
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <TextSkeleton className="w-32" />
+                  {current && <BadgeSkeleton />}
+                </div>
+                <TextSkeleton className="h-3 w-44" />
+              </div>
             </div>
+            {!current && <ButtonSkeleton size="sm" />}
           </div>
         ))}
       </div>
       <div className="flex flex-wrap gap-3">
-        <Skeleton className="h-10 w-48 rounded-full" />
-        <Skeleton className="h-10 w-48 rounded-full" />
+        <ButtonSkeleton className="w-48" />
+        <ButtonSkeleton className="w-48" />
       </div>
-    </div>
+    </LoadingRegion>
   );
 }
 
