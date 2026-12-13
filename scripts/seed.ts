@@ -15,7 +15,7 @@ loadEnvConfig(process.cwd());
 async function main() {
   const { eq, inArray, notInArray } = await import("drizzle-orm");
   const { db, pool } = await import("@/shared/db");
-  const { permission, role, rolePermission } = await import("@/shared/db/schema");
+  const { permission, role, rolePermission, storeSettings, STORE_SETTINGS_ID } = await import("@/shared/db/schema");
   const { PERMISSION_DESCRIPTIONS, PERMISSION_KEYS, ROLE_DESCRIPTIONS, ROLE_NAMES, ROLE_PERMISSIONS } =
     await import("@/shared/authz/permissions");
 
@@ -56,6 +56,24 @@ async function main() {
       .where(inArray(role.name, [...ROLE_NAMES]));
     console.log(`Roles: ${counts.length}, permissions: ${PERMISSION_KEYS.length}`);
   });
+
+  // Starter details for a fresh install; staff edit them in Admin → Store settings.
+  const created = await db
+    .insert(storeSettings)
+    .values({
+      id: STORE_SETTINGS_ID,
+      name: "MAXDRIVE",
+      legalName: "Maxdrive Autoparts & Service",
+      tagline: "Parts that fit. Service you trust.",
+      city: "Accra",
+      country: "GH",
+      currency: "GHS",
+      deliveryFeeMinor: 5000,
+      freeDeliveryThresholdMinor: 80000,
+    })
+    .onConflictDoNothing()
+    .returning({ id: storeSettings.id });
+  console.log(created.length ? "Store settings: created with defaults" : "Store settings: kept");
 
   await pool.end();
 }
