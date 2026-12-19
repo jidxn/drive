@@ -54,6 +54,11 @@ export default function HomePage() {
                   Shop parts <ArrowRight />
                 </Link>
               </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/services/book">
+                  <Wrench /> Book a service
+                </Link>
+              </Button>
             </div>
             <Suspense fallback={<HeroStatsSkeleton />}>
               <HeroStats />

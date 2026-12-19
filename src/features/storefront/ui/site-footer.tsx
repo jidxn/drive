@@ -79,6 +79,11 @@ export async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/services" className="hover:text-ink">
+                Workshop services
+              </Link>
+            </li>
+            <li>
               <Link href="/account" className="hover:text-ink">
                 My account
               </Link>

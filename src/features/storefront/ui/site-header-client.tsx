@@ -16,6 +16,8 @@ import { SearchDialog, SearchTrigger } from "./search-dialog";
 
 export const NAV = [
   { href: "/shop", label: "Shop parts" },
+  { href: "/services", label: "Services" },
+  { href: "/services/book", label: "Book a service" },
   { href: "/track", label: "Track order" },
 ] as const;
 

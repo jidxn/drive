@@ -1,3 +1,8 @@
+/** True for YYYY-MM-DD strings. */
+export function isDateString(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+}
+
 /** Today's YYYY-MM-DD in the given IANA timezone. */
 export function todayIn(timeZone: string, now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -10,6 +15,19 @@ export function todayIn(timeZone: string, now = new Date()): string {
   const m = parts.find((p) => p.type === "month")?.value ?? "01";
   const d = parts.find((p) => p.type === "day")?.value ?? "01";
   return `${y}-${m}-${d}`;
+}
+
+/** Adds `delta` calendar days to a YYYY-MM-DD date string. */
+export function addDays(dateStr: string, delta: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  return dt.toISOString().slice(0, 10);
+}
+
+/** Day of week (0 = Sun … 6 = Sat) for a YYYY-MM-DD date string. */
+export function weekdayOf(dateStr: string): number {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
 /** Converts a local wall-clock date ("YYYY-MM-DD") + time ("HH:MM") in `timeZone` to a UTC Date. */
@@ -31,6 +49,24 @@ export function zonedToUtc(dateStr: string, timeStr: string, timeZone: string): 
   const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
   const offset = asUtc - guess.getTime();
   return new Date(guess.getTime() - offset);
+}
+
+/** Converts a UTC Date to store-local `{ date: "YYYY-MM-DD", time: "HH:MM" }`. */
+export function utcToZoned(date: Date, timeZone: string): { date: string; time: string } {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return {
+    date: `${get("year")}-${get("month")}-${get("day")}`,
+    time: `${get("hour")}:${get("minute")}`,
+  };
 }
 
 /** Formats a Date in the store's IANA timezone. */

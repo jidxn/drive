@@ -15,8 +15,17 @@ loadEnvConfig(process.cwd());
 async function main() {
   const { eq, inArray, notInArray } = await import("drizzle-orm");
   const { db, pool } = await import("@/shared/db");
-  const { category, permission, role, rolePermission, storeSettings, STORE_SETTINGS_ID, vehicleMake, vehicleModel } =
-    await import("@/shared/db/schema");
+  const {
+    category,
+    permission,
+    role,
+    rolePermission,
+    service,
+    storeSettings,
+    STORE_SETTINGS_ID,
+    vehicleMake,
+    vehicleModel,
+  } = await import("@/shared/db/schema");
   const { PERMISSION_DESCRIPTIONS, PERMISSION_KEYS, ROLE_DESCRIPTIONS, ROLE_NAMES, ROLE_PERMISSIONS } =
     await import("@/shared/authz/permissions");
   const { slugify } = await import("@/shared/lib/slug");
@@ -146,6 +155,82 @@ async function main() {
     }
   }
   console.log(`Vehicles: ${addedMakes} makes, ${addedModels} models added`);
+
+  const SERVICES: Array<{
+    name: string;
+    category: string;
+    summary: string;
+    durationMinutes: number;
+    basePriceMinor: number;
+    priceIsFrom: boolean;
+    icon: string;
+  }> = [
+    {
+      name: "Oil & Filter Change",
+      category: "Maintenance",
+      summary: "Synthetic oil, new filter and a 25-point inspection.",
+      durationMinutes: 45,
+      basePriceMinor: 55000,
+      priceIsFrom: true,
+      icon: "droplet",
+    },
+    {
+      name: "Computer Diagnostics",
+      category: "Diagnostics",
+      summary: "Full OBD-II scan with a written fault report.",
+      durationMinutes: 30,
+      basePriceMinor: 30000,
+      priceIsFrom: false,
+      icon: "gauge",
+    },
+    {
+      name: "Brake Service",
+      category: "Brakes",
+      summary: "Pads/discs inspection and replacement, brake fluid check.",
+      durationMinutes: 90,
+      basePriceMinor: 40000,
+      priceIsFrom: true,
+      icon: "disc",
+    },
+    {
+      name: "AC Service & Regas",
+      category: "Air Conditioning",
+      summary: "Leak test, refrigerant recharge and cabin filter.",
+      durationMinutes: 60,
+      basePriceMinor: 65000,
+      priceIsFrom: true,
+      icon: "snowflake",
+    },
+    {
+      name: "Wheel Alignment & Balancing",
+      category: "Tyres",
+      summary: "Four-wheel alignment and balancing.",
+      durationMinutes: 60,
+      basePriceMinor: 35000,
+      priceIsFrom: false,
+      icon: "circle-dot",
+    },
+    {
+      name: "Full Vehicle Service",
+      category: "Maintenance",
+      summary: "Manufacturer-schedule service: oil, filters, plugs, fluids, inspection.",
+      durationMinutes: 180,
+      basePriceMinor: 150000,
+      priceIsFrom: true,
+      icon: "wrench",
+    },
+  ];
+
+  let addedServices = 0;
+  for (const [i, s] of SERVICES.entries()) {
+    const inserted = await db
+      .insert(service)
+      .values({ ...s, slug: slugify(s.name), sortOrder: i })
+      .onConflictDoNothing()
+      .returning({ id: service.id });
+    addedServices += inserted.length;
+  }
+  console.log(`Services: ${addedServices} added`);
 
   await pool.end();
 }

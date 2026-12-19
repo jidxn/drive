@@ -43,8 +43,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Workshop",
     items: [
-      { href: "/admin/bookings", label: "Bookings", icon: "calendar", permission: "bookings.manage", soon: true },
-      { href: "/admin/services", label: "Services", icon: "wrench", permission: "services.manage", soon: true },
+      { href: "/admin/bookings", label: "Bookings", icon: "calendar", permission: "bookings.manage" },
+      { href: "/admin/services", label: "Services", icon: "wrench", permission: "services.manage" },
     ],
   },
   {
