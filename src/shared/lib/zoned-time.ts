@@ -1,6 +1,9 @@
-/** True for YYYY-MM-DD strings. */
+/** True for valid calendar YYYY-MM-DD strings. */
 export function isDateString(v: unknown): v is string {
-  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === v;
 }
 
 /** Today's YYYY-MM-DD in the given IANA timezone. */

@@ -1,5 +1,6 @@
 import { Settings } from "lucide-react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { SettingsNav } from "@/features/admin/shared/client/settings-nav";
@@ -32,6 +33,7 @@ export default function SettingsLayout({ children }: LayoutProps<"/admin/setting
 }
 
 async function SettingsGate({ children }: { children: React.ReactNode }) {
-  await requireStaffPage("/admin/settings", "settings.manage");
+  const staff = await requireStaffPage("/admin/settings");
+  if (!staff.permissions.has("settings.manage") && !staff.permissions.has("users.invite")) notFound();
   return children;
 }

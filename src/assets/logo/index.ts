@@ -1,0 +1,11 @@
+import logo1 from "./1.png";
+import logo2 from "./2.png";
+import logo3 from "./3.png";
+import logo4 from "./4.png";
+
+export const logoPngAssets = {
+  logo1,
+  logo2,
+  logo3,
+  logo4,
+} as const;

@@ -24,6 +24,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import type { PermissionKey } from "@/shared/authz/permissions";
 import { Logo } from "@/shared/components/app/logo";
 import { ThemeToggle } from "@/shared/components/app/theme-toggle";
 import { UserMenu, type MenuUser } from "@/shared/components/app/user-menu";
@@ -32,6 +33,7 @@ import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 
 import type { AdminNavGroup, AdminNavIcon } from "./nav";
+import { QuickCreateModal } from "./quick-create-modal";
 
 const ICONS: Record<AdminNavIcon, LucideIcon> = {
   home: Home,
@@ -110,14 +112,22 @@ export function AdminShell({
   user,
   role,
   nav,
+  permissions,
   children,
 }: {
   user: MenuUser;
   role: string;
   nav: AdminNavGroup[];
+  permissions: PermissionKey[];
   children: React.ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const permissionSet = new Set<PermissionKey>(permissions);
+  const canManageSettings = permissionSet.has("settings.manage");
+  const canManageTeam = permissionSet.has("users.invite");
+  const settingsHref = canManageSettings ? "/admin/settings" : "/admin/settings/team";
+  const settingsActive = isActive(pathname, "/admin/settings") || isActive(pathname, "/admin/team");
 
   return (
     <div className="flex min-h-dvh bg-surface">
@@ -161,6 +171,20 @@ export function AdminShell({
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden text-sm text-neutral sm:inline">{role}</span>
+            <QuickCreateModal permissions={permissionSet} />
+            {(canManageSettings || canManageTeam) && (
+              <Button
+                asChild
+                variant={settingsActive ? "secondary" : "ghost"}
+                size="icon"
+                aria-label="Store settings"
+                title="Store settings"
+              >
+                <Link href={settingsHref}>
+                  <Settings />
+                </Link>
+              </Button>
+            )}
             <ThemeToggle />
             <UserMenu user={user} />
           </div>

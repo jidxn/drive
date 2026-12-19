@@ -32,6 +32,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
       user={{ name: staff.user.name, email: staff.user.email, photoUrl: staff.user.photoUrl, isStaff: true }}
       role={staff.role}
       nav={visibleNav(staff.permissions)}
+      permissions={[...staff.permissions]}
     >
       {children}
     </AdminShell>

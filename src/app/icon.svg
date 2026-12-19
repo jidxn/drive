@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#38bdf8"/><path d="M17.5 6 9 18h6l-1.5 8L23 14h-6l.5-8z" fill="#001726"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 500 1600 1000" role="img" aria-label="Maxdrive">
+  <style>
+    .accent { fill: #2563eb; }
+    .base { fill: #1e3a8a; }
+    @media (prefers-color-scheme: dark) {
+      .accent { fill: #7dd3fc; }
+      .base { fill: #e8f0fe; }
+    }
+  </style>
+  <path class="accent" d="M271.26 911.7H1728.74V1088.3H271.26Z"/>
+  <path class="base" d="M656.64 642.49H1728.74V819.09H656.64ZM656.64 1180.91H1728.74V1357.51H656.64Z"/>
+</svg>

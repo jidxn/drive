@@ -16,28 +16,17 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 72,
-        background: "linear-gradient(135deg, #09090b 0%, #18181b 55%, #1e293b 100%)",
+        background: "linear-gradient(135deg, #0a1325 0%, #0f172a 55%, #1e3a8a 100%)",
         color: "#ffffff",
         fontFamily: "sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 14,
-            background: "#ef4444",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 30,
-            fontWeight: 800,
-          }}
-        >
-          M
-        </div>
-        <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: "-0.03em" }}>{siteConfig.name}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <svg width="88" height="44" viewBox="271.26 642.49 1457.49 715.01">
+          <path fill="#7dd3fc" d="M271.26 911.7H1728.74V1088.3H271.26Z" />
+          <path fill="#e8f0fe" d="M656.64 642.49H1728.74V819.09H656.64ZM656.64 1180.91H1728.74V1357.51H656.64Z" />
+        </svg>
+        <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: "0.04em" }}>{siteConfig.name}</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 920 }}>

@@ -2,6 +2,29 @@
 
 One entry per step: date, what landed, bugs found. The plan is in `REBUILD_GUIDE.md`.
 
+## Steps 6–17: Full rebuild complete (2026-12-19)
+
+- **Step 6 (Store settings):** `store_settings` singleton, cached/uncached readers, and `/admin/settings/{general,commerce,workshop,notifications}`.
+- **Step 7 (Catalog):** Categories, products, Neon Object Storage presigned uploads (`/api/uploads/images`), vehicles & fitment, and admin catalog CRUD (`0003_catalog_and_vehicles.sql`).
+- **Step 8 (Inventory):** Stock levels, reorder suggestions, atomic `applyStockChange()`, and movements log (`/admin/inventory`).
+- **Step 9 (Storefront):** Home, `/shop`, `/shop/c/[slug]`, `/shop/p/[slug]`, vehicle fitment finder, ⌘K search, and filters.
+- **Step 10 (Cart & checkout):** Guest + user server cart with sign-in merge, server-side minor-unit pricing, Paystack + idempotent webhook (`/api/webhooks/paystack`), pay-on-pickup, and unpaid order expiry cron (`/api/cron/expire-orders`) (`0004_cart_and_checkout.sql`).
+- **Step 11 (Orders):** Customer order history (`/account/orders`), public order tracking (`/track`), and admin order fulfilment + POS sale recording (`/admin/orders`).
+- **Step 12 (Workshop):** Services catalog (`/services`), booking wizard with Postgres advisory lock (`/services/book`), customer bookings (`/account/bookings`), and admin bookings/services (`/admin/bookings`, `/admin/services`) (`0005_workshop.sql`).
+- **Step 13 (Back office):** Customers, suppliers, purchase orders with atomic stock receiving, finance ledger (income, expenses, printable invoices, coupons), and verified-purchase reviews + moderation (`0006_back_office.sql`).
+- **Step 14 (Notifications):** Resend email & Meta WhatsApp Cloud API clients, templates, non-blocking `after()` dispatch on orders/bookings/team invites, invoice Email/WhatsApp delivery, settings test panel, `/api/webhooks/whatsapp`, and `/api/cron/booking-reminders`.
+- **Step 15 (Analytics, Reports & SEO):** Live `/admin` operational dashboard, `/admin/reports` with P&L/margins/charts/CSV exports (`/api/admin/reports/export`), env-driven `robots.ts` & metadata, `sitemap.ts`, `manifest.ts`, dynamic `opengraph-image.tsx` & `apple-icon.tsx`, branded `not-found.tsx`, and schema.org JSON-LD.
+- **Steps 16–17 (Quality & Launch):** Native in-memory rate limiting, `error.tsx` & `global-error.tsx`, `vercel.json` cron schedules, dev-only `/styleguide` gate, and `npm test` unit test suite (`pricing`, `authz`, `safe-redirect`, `currencies`, `numbers`, `zoned-time`).
+
+### Production launch checklist
+
+- [ ] Apply pending migrations and seed: `npm run db:migrate && npm run db:seed`
+- [ ] Set production env vars in Vercel (`PAYSTACK_SECRET_KEY`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, optional `WHATSAPP_*` / `NEXT_PUBLIC_SENTRY_DSN` / `NEXT_PUBLIC_POSTHOG_KEY`).
+- [ ] Register production custom domain with Neon Auth (`neon neon-auth domain add https://<domain>`).
+- [ ] Register Paystack webhook URL (`https://<domain>/api/webhooks/paystack`) and WhatsApp webhook URL (`https://<domain>/api/webhooks/whatsapp`).
+- [ ] Set `NEXT_PUBLIC_ALLOW_INDEXING=true` in Vercel production env when ready for Google indexing.
+- [ ] Run `npm run db:grant-owner -- <owner-email>` against production and verify `/api/health`.
+
 ## Step 5: Staff roles and the admin gate (2026-12-12), verified locally, waiting to deploy
 
 - **Data:** `shared/authz/permissions.ts` (the matrix), `schema/staff.ts` and migration `0001_staff_roles` (applied

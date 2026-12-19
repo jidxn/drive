@@ -62,13 +62,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/reviews", label: "Reviews", icon: "star", permission: "reviews.moderate" },
     ],
   },
-  {
-    label: "Settings",
-    items: [
-      { href: "/admin/team", label: "Team", icon: "team", permission: "users.invite" },
-      { href: "/admin/settings", label: "Store settings", icon: "settings", permission: "settings.manage" },
-    ],
-  },
 ];
 
 /** The nav filtered to what these permissions allow; empty groups are dropped. */

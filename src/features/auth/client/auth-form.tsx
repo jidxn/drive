@@ -13,6 +13,7 @@ import { Input } from "@/shared/components/ui/input";
 import { authClient } from "@/shared/lib/auth/client";
 import { safeRedirect } from "@/shared/lib/safe-redirect";
 
+import { getPostLoginPath } from "../server/actions";
 import { authErrorMessage } from "./auth-errors";
 
 type Mode = "sign-in" | "sign-up";
@@ -59,7 +60,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
             })
           : await authClient.signIn.email({ email: trimmedEmail, password });
       if (result.error) throw result.error;
-      router.replace(next);
+      const dest = await getPostLoginPath(rawNext);
+      router.replace(dest);
       router.refresh();
     } catch (err) {
       setError(authErrorMessage(err));
@@ -72,7 +74,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setBusy("google");
     try {
       // Comes back through /auth/callback, where src/proxy.ts finishes the sign-in.
-      const callbackURL = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const callbackURL = rawNext
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`
+        : `${window.location.origin}/auth/callback`;
       const result = await authClient.signIn.social({ provider: "google", callbackURL });
       if (result?.error) throw result.error;
     } catch (err) {

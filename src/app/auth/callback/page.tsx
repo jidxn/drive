@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { getCurrentUser } from "@/shared/authz/session";
+import { getCurrentUser, getStaffContext } from "@/shared/authz/session";
 import { safeRedirect } from "@/shared/lib/safe-redirect";
 
 /**
@@ -28,5 +28,7 @@ async function Forward({
   const { next } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in?error=oauth");
-  redirect(safeRedirect(typeof next === "string" ? next : null));
+  if (typeof next === "string" && next) redirect(safeRedirect(next));
+  const staff = await getStaffContext();
+  redirect(staff ? "/admin" : "/account");
 }

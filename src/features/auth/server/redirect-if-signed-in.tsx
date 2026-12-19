@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { getCurrentUser } from "@/shared/authz/session";
+import { getCurrentUser, getStaffContext } from "@/shared/authz/session";
 import { safeRedirect } from "@/shared/lib/safe-redirect";
 
 /**
@@ -13,6 +13,8 @@ export async function RedirectIfSignedIn({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<React.ReactNode> {
   const [{ next }, user] = await Promise.all([searchParams, getCurrentUser()]);
-  if (user) redirect(safeRedirect(typeof next === "string" ? next : null));
-  return null;
+  if (!user) return null;
+  if (typeof next === "string" && next) redirect(safeRedirect(next));
+  const staff = await getStaffContext();
+  redirect(staff ? "/admin" : "/account");
 }

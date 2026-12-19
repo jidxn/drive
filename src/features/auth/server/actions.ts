@@ -4,9 +4,11 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { requireUser } from "@/shared/authz/can";
+import { getStaffContext } from "@/shared/authz/session";
 import { db } from "@/shared/db";
 import { appUser } from "@/shared/db/schema";
 import { auth } from "@/shared/lib/auth/server";
+import { safeRedirect } from "@/shared/lib/safe-redirect";
 
 export type ActionResult = { success: true } | { success: false; error: string; fieldErrors?: Record<string, string> };
 
@@ -43,4 +45,14 @@ export async function updateProfile(input: { name: string; phone: string }): Pro
   if (error) console.error("[updateProfile] Neon Auth name update failed:", error);
 
   return { success: true };
+}
+
+/**
+ * Resolves where to land right after sign-in: honors an explicit `?next=`,
+ * otherwise sends staff straight to `/admin` and customers to `/account`.
+ */
+export async function getPostLoginPath(rawNext?: string | null): Promise<string> {
+  if (rawNext) return safeRedirect(rawNext);
+  const staff = await getStaffContext(true);
+  return staff ? "/admin" : "/account";
 }

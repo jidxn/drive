@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Info, Search } from "lucide-react";
+import { notFound } from "next/navigation";
 
 import { Logo } from "@/shared/components/app/logo";
 import { ThemeToggle } from "@/shared/components/app/theme-toggle";
+import { serverEnv } from "@/shared/config/env";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -58,6 +60,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function StyleguidePage() {
+  if (serverEnv().NODE_ENV === "production") notFound();
   return (
     <div className="min-h-dvh bg-horizon">
       <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur">
