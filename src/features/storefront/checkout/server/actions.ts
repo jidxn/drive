@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 
 import { redeemCoupon } from "@/features/admin/coupons/server/core";
 import { InsufficientStockError } from "@/features/admin/inventory/server/stock";
@@ -14,6 +15,7 @@ import { db } from "@/shared/db";
 import { cart, cartItem, customer, sale } from "@/shared/db/schema";
 import { fail, ok, zodMessage } from "@/shared/lib/action-result";
 import { initializeTransaction } from "@/shared/lib/paystack";
+import { notifyOrderConfirmed } from "@/shared/lib/notifications/dispatch";
 import { checkRateLimit } from "@/shared/lib/rate-limit";
 
 import { quoteCart, type CheckoutQuote } from "./quote";
@@ -189,6 +191,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutActionRe
     revalidatePath("/admin/products");
     revalidatePath("/admin/inventory");
     updateTag("catalog");
+    after(() => notifyOrderConfirmed(created.id));
     return ok({ redirectUrl: orderUrl });
   }
 

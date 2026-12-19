@@ -2,8 +2,10 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 import { writeAudit } from "@/shared/authz/audit";
+import { notifyBookingCreated, notifyBookingStatusChanged } from "@/shared/lib/notifications/dispatch";
 import { requireCan } from "@/shared/authz/can";
 import { getCurrentUser } from "@/shared/authz/session";
 import { db } from "@/shared/db";
@@ -55,6 +57,7 @@ export async function bookService(input: BookingInput): Promise<ActionResult<{ u
       staff: false,
     });
     revalidateBookings();
+    after(() => notifyBookingCreated(b.id));
     return ok({ url: `/services/booking/${b.bookingNumber}?t=${b.accessToken}&new=1` });
   } catch (err) {
     if (err instanceof SlotTakenError) return fail(err.message);
@@ -88,6 +91,7 @@ export async function createStaffBooking(
       }),
     );
     revalidateBookings();
+    after(() => notifyBookingCreated(b.id));
     return ok({ id: b.id });
   } catch (err) {
     if (err instanceof SlotTakenError) return fail("That slot is fully booked. Choose another time.");
@@ -149,6 +153,7 @@ export async function setBookingStatus(bookingId: string, status: BookingStatus)
     });
   });
   revalidateBookings();
+  after(() => notifyBookingStatusChanged(bookingId));
   return ok();
 }
 

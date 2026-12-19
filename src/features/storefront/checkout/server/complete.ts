@@ -2,12 +2,14 @@ import "server-only";
 
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 
 import { redeemCoupon } from "@/features/admin/coupons/server/core";
 import { InsufficientStockError } from "@/features/admin/inventory/server/stock";
 import { commitSaleStock } from "@/features/admin/sales/server/core";
 import { db } from "@/shared/db";
 import { cart, cartItem, sale } from "@/shared/db/schema";
+import { notifyOrderConfirmed } from "@/shared/lib/notifications/dispatch";
 import { verifyTransaction } from "@/shared/lib/paystack";
 import { getStoreSettingsUncached } from "@/shared/store/settings";
 
@@ -97,6 +99,7 @@ export async function completeOnlinePayment(reference: string): Promise<Completi
     revalidatePath("/admin/products");
     revalidatePath("/admin/inventory");
     updateTag("catalog");
+    after(() => notifyOrderConfirmed(order.id));
   }
 
   return {

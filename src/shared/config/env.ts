@@ -64,6 +64,13 @@ const serverSchema = z.object({
 
   // Bearer secret for scheduled cron endpoints (e.g. /api/cron/expire-orders)
   CRON_SECRET: z.string().optional(),
+
+  // Notifications: Resend (email) & Meta WhatsApp Cloud API
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM_EMAIL: z.string().optional(),
+  WHATSAPP_ACCESS_TOKEN: z.string().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  WHATSAPP_WEBHOOK_VERIFY_TOKEN: z.string().optional(),
 });
 
 function format(error: z.ZodError) {
@@ -103,6 +110,11 @@ export function serverEnv(): ServerEnv {
       OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || undefined,
       PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
       CRON_SECRET: process.env.CRON_SECRET || undefined,
+      RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+      RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL || undefined,
+      WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN || undefined,
+      WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID || undefined,
+      WHATSAPP_WEBHOOK_VERIFY_TOKEN: process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || undefined,
     },
     "server",
   );

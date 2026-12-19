@@ -7,6 +7,7 @@ import { requireCan } from "@/shared/authz/can";
 import { db } from "@/shared/db";
 import { expense, income, invoice, invoiceItem, INVOICE_STATUSES } from "@/shared/db/schema";
 import { documentNumber, NUMBER_PREFIX } from "@/shared/lib/numbers";
+import { deliverInvoiceByEmail, deliverInvoiceByWhatsApp } from "@/shared/lib/notifications/dispatch";
 
 import {
   createInvoiceSchema,
@@ -175,5 +176,27 @@ export async function deleteInvoiceAction(id: string): Promise<ActionResult> {
   if (!deleted) return { ok: false, error: "Invoice not found." };
 
   revalidateFinance();
+  return { ok: true };
+}
+
+export async function sendInvoiceEmailAction(id: string): Promise<ActionResult> {
+  const auth = await requireCan("finance.manage");
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  const res = await deliverInvoiceByEmail(id);
+  if (!res.ok) return { ok: false, error: res.error };
+
+  revalidateFinance(id);
+  return { ok: true };
+}
+
+export async function sendInvoiceWhatsAppAction(id: string): Promise<ActionResult> {
+  const auth = await requireCan("finance.manage");
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  const res = await deliverInvoiceByWhatsApp(id);
+  if (!res.ok) return { ok: false, error: res.error };
+
+  revalidateFinance(id);
   return { ok: true };
 }

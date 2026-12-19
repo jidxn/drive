@@ -2,6 +2,7 @@
 
 import { and, count, eq, gt, sql, TransactionRollbackError } from "drizzle-orm";
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { writeAudit } from "@/shared/authz/audit";
@@ -11,6 +12,7 @@ import { canAssignRole, isRoleName, ROLE_NAMES, type RoleName } from "@/shared/a
 import { siteConfig } from "@/shared/config/site";
 import { db, type DbOrTx } from "@/shared/db";
 import { appUser, invitation, role, staffMember } from "@/shared/db/schema";
+import { notifyStaffInvitation } from "@/shared/lib/notifications/dispatch";
 
 import { hashInvitationToken, INVITATION_TTL_DAYS, isTokenShaped, newInvitationToken } from "./invitations";
 
@@ -81,10 +83,20 @@ export async function createInvitation(input: {
     });
   });
 
+  const inviteUrl = `${siteConfig.url.replace(/\/$/, "")}/invite/${token}`;
+  after(() =>
+    notifyStaffInvitation({
+      email,
+      roleName,
+      invitedBy: staff.user.name || staff.user.email || "MAXDRIVE Admin",
+      inviteUrl,
+    }),
+  );
+
   refresh();
   return {
     success: true,
-    data: { inviteUrl: `${siteConfig.url.replace(/\/$/, "")}/invite/${token}`, email, role: roleName },
+    data: { inviteUrl, email, role: roleName },
   };
 }
 

@@ -2,9 +2,11 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 
 import { InsufficientStockError } from "@/features/admin/inventory/server/stock";
 import { writeAudit } from "@/shared/authz/audit";
+import { notifyOrderStatusChanged } from "@/shared/lib/notifications/dispatch";
 import { requireCan } from "@/shared/authz/can";
 import { db } from "@/shared/db";
 import { sale } from "@/shared/db/schema";
@@ -208,6 +210,7 @@ export async function updateSaleStatus(saleId: string, status: SaleStatus): Prom
   });
 
   revalidateOrders(saleId);
+  after(() => notifyOrderStatusChanged(saleId));
   return ok();
 }
 
@@ -240,5 +243,6 @@ export async function cancelSale(saleId: string): Promise<ActionResult> {
 
   revalidateOrders(saleId);
   revalidateStock();
+  after(() => notifyOrderStatusChanged(saleId));
   return ok();
 }

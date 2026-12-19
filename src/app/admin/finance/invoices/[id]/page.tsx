@@ -153,7 +153,15 @@ async function InvoiceDetailSection({ params }: { params: Promise<{ id: string }
             <CardTitle>Actions</CardTitle>
           </CardHeader>
           <CardContent>
-            <InvoiceActions id={inv.id} status={inv.status} canManage={permissions.has("finance.manage")} />
+            <InvoiceActions
+              id={inv.id}
+              status={inv.status}
+              canManage={permissions.has("finance.manage")}
+              hasEmail={Boolean(inv.customerEmail)}
+              hasPhone={Boolean(inv.customerPhone)}
+              sentViaEmail={inv.sentViaEmail}
+              sentViaWhatsapp={inv.sentViaWhatsapp}
+            />
           </CardContent>
         </Card>
       </div>
