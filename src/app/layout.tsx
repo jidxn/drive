@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
 import { Providers } from "@/shared/components/app/providers";
+import { clientEnv } from "@/shared/config/env";
 import { siteConfig } from "@/shared/config/site";
 
 import "./globals.css";
@@ -19,8 +20,19 @@ export const metadata: Metadata = {
   title: { default: `${siteConfig.name}: ${siteConfig.tagline}`, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  // Keep the site out of search engines until launch (Step 15 makes this env-driven).
-  robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name}: ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    url: siteConfig.url,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name}: ${siteConfig.tagline}`,
+    description: siteConfig.description,
+  },
+  robots: clientEnv.NEXT_PUBLIC_ALLOW_INDEXING ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

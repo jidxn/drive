@@ -20,6 +20,7 @@ import { ProductGrid } from "@/features/storefront/ui/product-card";
 import { Container, SectionHeading } from "@/features/storefront/ui/section";
 import { StorefrontProductSkeleton } from "@/features/storefront/ui/storefront-skeletons";
 import { VehicleSelector } from "@/features/storefront/ui/vehicle-selector";
+import { JsonLd, productJsonLd } from "@/shared/components/seo/json-ld";
 import { formatMoney } from "@/shared/config/currencies";
 import { getStoreSettings } from "@/shared/store/settings";
 
@@ -64,6 +65,23 @@ async function ProductSection({ params }: { params: Promise<{ slug: string }> })
 
   return (
     <>
+      <JsonLd
+        data={productJsonLd({
+          name: product.name,
+          slug: product.slug,
+          sku: product.sku,
+          partNumber: product.partNumber,
+          brand: product.brand,
+          description: product.description,
+          condition: product.condition,
+          sellingPriceMinor: product.sellingPriceMinor,
+          quantity: product.quantity,
+          currency,
+          imageUrl: product.images[0]?.url,
+          ratingValue: reviewsData.average,
+          reviewCount: reviewsData.count,
+        })}
+      />
       <Container className="py-6 sm:py-10">
         <nav aria-label="Breadcrumb" className="mb-6 truncate text-sm text-neutral">
           <Link href="/" className="hover:text-ink">

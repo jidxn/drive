@@ -16,6 +16,7 @@ import { ProductGrid } from "@/features/storefront/ui/product-card";
 import { Container, SectionHeading } from "@/features/storefront/ui/section";
 import { ProductGridSkeleton } from "@/features/storefront/ui/storefront-skeletons";
 import { VehicleSelector } from "@/features/storefront/ui/vehicle-selector";
+import { JsonLd, storeJsonLd } from "@/shared/components/seo/json-ld";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { getStoreSettings } from "@/shared/store/settings";
@@ -32,6 +33,9 @@ const TRUST = [
 export default function HomePage() {
   return (
     <>
+      <Suspense fallback={null}>
+        <HomeJsonLd />
+      </Suspense>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-horizon">
         <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-24">
@@ -241,4 +245,9 @@ async function HomeProducts() {
       )}
     </>
   );
+}
+
+async function HomeJsonLd() {
+  const settings = await getStoreSettings();
+  return <JsonLd data={storeJsonLd(settings)} />;
 }

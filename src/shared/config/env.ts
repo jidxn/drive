@@ -26,6 +26,10 @@ function resolveAppUrl(): string | undefined {
 
 const clientSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.url({ protocol: /^https?$/ }).transform(trimSlash),
+  NEXT_PUBLIC_ALLOW_INDEXING: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((v) => v === "true"),
 });
 
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgresql:// connection string" });
@@ -85,7 +89,14 @@ function parse<T extends z.ZodType>(schema: T, input: unknown, label: string): z
   return result.data;
 }
 
-export const clientEnv = parse(clientSchema, { NEXT_PUBLIC_APP_URL: resolveAppUrl() }, "public");
+export const clientEnv = parse(
+  clientSchema,
+  {
+    NEXT_PUBLIC_APP_URL: resolveAppUrl(),
+    NEXT_PUBLIC_ALLOW_INDEXING: process.env.NEXT_PUBLIC_ALLOW_INDEXING || undefined,
+  },
+  "public",
+);
 
 export type ServerEnv = z.output<typeof serverSchema>;
 let cachedServerEnv: ServerEnv | undefined;

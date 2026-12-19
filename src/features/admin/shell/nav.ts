@@ -58,7 +58,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Business",
     items: [
       { href: "/admin/finance", label: "Finance", icon: "wallet", permission: "finance.view" },
-      { href: "/admin/reports", label: "Reports", icon: "chart", permission: "reports.view", soon: true },
+      { href: "/admin/reports", label: "Reports", icon: "chart", permission: "reports.view" },
       { href: "/admin/reviews", label: "Reviews", icon: "star", permission: "reviews.moderate" },
     ],
   },
