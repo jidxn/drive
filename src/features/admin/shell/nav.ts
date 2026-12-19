@@ -37,7 +37,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { href: "/admin/products", label: "Products", icon: "box", permission: "products.read" },
       { href: "/admin/inventory", label: "Inventory", icon: "boxes", permission: "products.read" },
       { href: "/admin/orders", label: "Orders", icon: "bag", permission: "orders.read" },
-      { href: "/admin/customers", label: "Customers", icon: "users", permission: "customers.manage", soon: true },
+      { href: "/admin/customers", label: "Customers", icon: "users", permission: "customers.manage" },
     ],
   },
   {
@@ -50,16 +50,16 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Supply",
     items: [
-      { href: "/admin/purchases", label: "Purchases", icon: "truck", permission: "purchases.manage", soon: true },
-      { href: "/admin/suppliers", label: "Suppliers", icon: "factory", permission: "suppliers.manage", soon: true },
+      { href: "/admin/purchases", label: "Purchases", icon: "truck", permission: "purchases.manage" },
+      { href: "/admin/suppliers", label: "Suppliers", icon: "factory", permission: "suppliers.manage" },
     ],
   },
   {
     label: "Business",
     items: [
-      { href: "/admin/finance", label: "Finance", icon: "wallet", permission: "finance.view", soon: true },
+      { href: "/admin/finance", label: "Finance", icon: "wallet", permission: "finance.view" },
       { href: "/admin/reports", label: "Reports", icon: "chart", permission: "reports.view", soon: true },
-      { href: "/admin/reviews", label: "Reviews", icon: "star", permission: "reviews.moderate", soon: true },
+      { href: "/admin/reviews", label: "Reviews", icon: "star", permission: "reviews.moderate" },
     ],
   },
   {

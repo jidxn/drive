@@ -1,4 +1,4 @@
-import { Check, ExternalLink, Mail, MapPin, Phone, ShoppingBag, SquarePen } from "lucide-react";
+import { Check, ExternalLink, FileText, Mail, MapPin, Phone, ShoppingBag, SquarePen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -81,6 +81,13 @@ async function OrderDetailSection({ params }: { params: Promise<{ saleId: string
             <Button asChild variant="ghost">
               <Link href={`/shop/order/${o.saleNumber}?t=${o.accessToken}`} target="_blank">
                 <ExternalLink /> Customer view
+              </Link>
+            </Button>
+          )}
+          {staff.permissions.has("finance.manage") && (
+            <Button asChild variant="outline">
+              <Link href={`/admin/finance/invoices/new?saleId=${o.id}`}>
+                <FileText /> Invoice
               </Link>
             </Button>
           )}

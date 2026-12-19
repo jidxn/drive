@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProductImageGallery } from "@/features/admin/products/client/image-gallery";
+import { ProductReviews } from "@/features/reviews/client/product-reviews";
+import { getProductReviewsData } from "@/features/reviews/server/queries";
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -50,9 +52,10 @@ async function ProductSection({ params }: { params: Promise<{ slug: string }> })
 
   const [settings, vehicle, makes] = await Promise.all([getStoreSettings(), getSelectedVehicle(), listVehicleMakes()]);
   const categoryIds = product.productCategories.map((pc) => pc.categoryId);
-  const [fits, related] = await Promise.all([
+  const [fits, related, reviewsData] = await Promise.all([
     vehicle ? productFitsVehicle(product.id, vehicle) : Promise.resolve(null),
     getRelatedProducts(product.id, categoryIds, vehicle, 4),
+    getProductReviewsData(product.id),
   ]);
 
   const currency = settings.currency;
@@ -245,6 +248,17 @@ async function ProductSection({ params }: { params: Promise<{ slug: string }> })
               </section>
             )}
           </div>
+        </div>
+
+        <div className="mt-14">
+          <ProductReviews
+            productId={product.id}
+            reviews={reviewsData.reviews}
+            average={reviewsData.average}
+            count={reviewsData.count}
+            canReview={reviewsData.canReview}
+            myReview={reviewsData.myReview}
+          />
         </div>
 
         {related.length > 0 && (

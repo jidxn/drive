@@ -12,7 +12,7 @@ export function FormField({
   children,
 }: {
   label: string;
-  htmlFor: string;
+  htmlFor?: string;
   error?: string;
   hint?: string;
   required?: boolean;

@@ -43,6 +43,13 @@
       "when": 1797671609528,
       "tag": "0005_workshop",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797672540540,
+      "tag": "0006_back_office",
+      "breakpoints": true
     }
   ]
 }
