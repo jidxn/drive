@@ -55,6 +55,9 @@ const serverSchema = z.object({
   AWS_ACCESS_KEY_ID: z.string().min(1),
   AWS_SECRET_ACCESS_KEY: z.string().min(1),
   AWS_REGION: z.string().min(1),
+
+  // Optional AI product description generation
+  OPENROUTER_API_KEY: z.string().optional(),
 });
 
 function format(error: z.ZodError) {
@@ -91,6 +94,7 @@ export function serverEnv(): ServerEnv {
       AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
       AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
       AWS_REGION: process.env.AWS_REGION,
+      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || undefined,
     },
     "server",
   );

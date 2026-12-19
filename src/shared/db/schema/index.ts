@@ -2,3 +2,5 @@
 export * from "./store";
 export * from "./users";
 export * from "./staff";
+export * from "./products";
+export * from "./vehicles";

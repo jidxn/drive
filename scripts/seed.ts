@@ -15,9 +15,11 @@ loadEnvConfig(process.cwd());
 async function main() {
   const { eq, inArray, notInArray } = await import("drizzle-orm");
   const { db, pool } = await import("@/shared/db");
-  const { permission, role, rolePermission, storeSettings, STORE_SETTINGS_ID } = await import("@/shared/db/schema");
+  const { category, permission, role, rolePermission, storeSettings, STORE_SETTINGS_ID, vehicleMake, vehicleModel } =
+    await import("@/shared/db/schema");
   const { PERMISSION_DESCRIPTIONS, PERMISSION_KEYS, ROLE_DESCRIPTIONS, ROLE_NAMES, ROLE_PERMISSIONS } =
     await import("@/shared/authz/permissions");
+  const { slugify } = await import("@/shared/lib/slug");
 
   await db.transaction(async (tx) => {
     const permissionIds = new Map<string, string>();
@@ -74,6 +76,76 @@ async function main() {
     .onConflictDoNothing()
     .returning({ id: storeSettings.id });
   console.log(created.length ? "Store settings: created with defaults" : "Store settings: kept");
+
+  // Starter categories and vehicle makes/models; idempotent (never overwrites staff edits).
+  const CATEGORIES: Array<{ name: string; icon: string }> = [
+    { name: "Brakes", icon: "disc" },
+    { name: "Oils & Fluids", icon: "droplet" },
+    { name: "Filters", icon: "filter" },
+    { name: "Batteries & Electrical", icon: "battery" },
+    { name: "Ignition", icon: "zap" },
+    { name: "Suspension & Steering", icon: "gauge" },
+    { name: "Engine Parts", icon: "cog" },
+    { name: "Cooling", icon: "thermometer" },
+    { name: "Lighting", icon: "lightbulb" },
+    { name: "Tyres & Wheels", icon: "circle-dot" },
+    { name: "Body parts", icon: "car" },
+    { name: "Accessories", icon: "component" },
+  ];
+
+  let addedCategories = 0;
+  for (const [i, c] of CATEGORIES.entries()) {
+    const inserted = await db
+      .insert(category)
+      .values({ name: c.name, slug: slugify(c.name), icon: c.icon, sortOrder: i })
+      .onConflictDoNothing()
+      .returning({ id: category.id });
+    addedCategories += inserted.length;
+  }
+  console.log(`Categories: ${addedCategories} added`);
+
+  const VEHICLES: Record<string, string[]> = {
+    Toyota: ["Corolla", "Camry", "RAV4", "Yaris", "Hilux", "Land Cruiser", "Highlander", "Vitz"],
+    Honda: ["Civic", "Accord", "CR-V", "Fit", "Pilot"],
+    Subaru: ["Legacy", "Outback", "Crosstrek", "Forester", "Impreza"],
+    Hyundai: ["Elantra", "Sonata", "Tucson", "Santa Fe", "Accent"],
+    Kia: ["Rio", "Picanto", "Sportage", "Sorento", "Cerato"],
+    Nissan: ["Almera", "Sentra", "X-Trail", "Pathfinder", "Navara"],
+    Benz: ["C-Class", "E-Class", "GLE", "ML"],
+    BMW: ["3 Series", "5 Series", "X3", "X5"],
+    Ford: ["Focus", "Ranger", "Explorer", "Escape"],
+    Volkswagen: ["Golf", "Passat", "Tiguan", "Polo"],
+    Mitsubishi: ["L200", "Pajero", "Outlander"],
+    Mazda: ["Mazda3", "Mazda6", "CX-5"],
+    Lexus: ["RX", "ES", "GX"],
+  };
+
+  let addedMakes = 0;
+  let addedModels = 0;
+  for (const [makeName, models] of Object.entries(VEHICLES)) {
+    const existing = await db.query.vehicleMake.findFirst({
+      where: eq(vehicleMake.name, makeName),
+      columns: { id: true },
+    });
+    let makeId = existing?.id;
+    if (!makeId) {
+      const [inserted] = await db
+        .insert(vehicleMake)
+        .values({ name: makeName, slug: slugify(makeName) })
+        .returning({ id: vehicleMake.id });
+      makeId = inserted.id;
+      addedMakes++;
+    }
+    for (const modelName of models) {
+      const inserted = await db
+        .insert(vehicleModel)
+        .values({ makeId, name: modelName, slug: slugify(modelName) })
+        .onConflictDoNothing()
+        .returning({ id: vehicleModel.id });
+      addedModels += inserted.length;
+    }
+  }
+  console.log(`Vehicles: ${addedMakes} makes, ${addedModels} models added`);
 
   await pool.end();
 }
