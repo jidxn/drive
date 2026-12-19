@@ -58,6 +58,12 @@ const serverSchema = z.object({
 
   // Optional AI product description generation
   OPENROUTER_API_KEY: z.string().optional(),
+
+  // Paystack (online checkout & webhook verification)
+  PAYSTACK_SECRET_KEY: z.string().optional(),
+
+  // Bearer secret for scheduled cron endpoints (e.g. /api/cron/expire-orders)
+  CRON_SECRET: z.string().optional(),
 });
 
 function format(error: z.ZodError) {
@@ -95,6 +101,8 @@ export function serverEnv(): ServerEnv {
       AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
       AWS_REGION: process.env.AWS_REGION,
       OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || undefined,
+      PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || undefined,
+      CRON_SECRET: process.env.CRON_SECRET || undefined,
     },
     "server",
   );

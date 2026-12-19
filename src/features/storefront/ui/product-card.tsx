@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/features/storefront/catalog/server/queries";
 import { cn } from "@/shared/lib/utils";
 
+import { AddToCartButton } from "./add-to-cart-button";
 import { Price } from "./price";
 
 export function ProductCard({
@@ -86,6 +87,9 @@ export function ProductCard({
             currency={currency}
             size="sm"
           />
+          <div className="relative z-20">
+            <AddToCartButton productId={product.id} productName={product.name} available={product.quantity} />
+          </div>
         </div>
       </div>
     </article>

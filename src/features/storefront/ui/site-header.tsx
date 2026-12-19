@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import { getCartIdentity } from "@/features/storefront/cart/server/identity";
+import { getCartView } from "@/features/storefront/cart/server/queries";
 import { getSelectedVehicle } from "@/features/storefront/catalog/server/vehicle";
 import { getCurrentUser, getStaffContext } from "@/shared/authz/session";
 import { Logo } from "@/shared/components/app/logo";
@@ -18,7 +20,12 @@ export function SiteHeader() {
 }
 
 async function SiteHeaderInner() {
-  const [settings, vehicle, user] = await Promise.all([getStoreSettings(), getSelectedVehicle(), getCurrentUser()]);
+  const [settings, vehicle, user, cart] = await Promise.all([
+    getStoreSettings(),
+    getSelectedVehicle(),
+    getCurrentUser(),
+    getCartIdentity().then(getCartView),
+  ]);
   const staff = user ? await getStaffContext() : null;
 
   const announcement =
@@ -29,6 +36,7 @@ async function SiteHeaderInner() {
   return (
     <SiteHeaderClient
       user={user ? { name: user.name, email: user.email, photoUrl: user.photoUrl, isStaff: !!staff } : null}
+      cartCount={cart.itemCount}
       vehicleLabel={vehicle?.label ?? null}
       currency={settings.currency}
       announcement={announcement}

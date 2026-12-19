@@ -1,6 +1,6 @@
 "use client";
 
-import { Car, Menu, Search, UserRound } from "lucide-react";
+import { Car, Menu, Search, ShoppingCart, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -25,11 +25,13 @@ export type HeaderUser = {
 
 export function SiteHeaderClient({
   user,
+  cartCount,
   vehicleLabel,
   currency,
   announcement,
 }: {
   user: HeaderUser | null;
+  cartCount: number;
   vehicleLabel: string | null;
   currency: string;
   announcement: string | null;
@@ -99,6 +101,17 @@ export function SiteHeaderClient({
             </Button>
 
             <ThemeToggle className="hidden sm:inline-flex" />
+
+            <Button asChild variant="ghost" size="icon" className="relative" aria-label={`Cart, ${cartCount} items`}>
+              <Link href="/shop/cart">
+                <ShoppingCart />
+                {cartCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-5 font-bold text-primary-foreground">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
+              </Link>
+            </Button>
 
             {user ? (
               <div className="px-1">

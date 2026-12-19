@@ -4,3 +4,7 @@ export * from "./users";
 export * from "./staff";
 export * from "./products";
 export * from "./vehicles";
+export * from "./customers";
+export * from "./coupons";
+export * from "./cart";
+export * from "./sales";
