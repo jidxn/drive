@@ -74,6 +74,11 @@ export async function SiteFooter() {
           <h3 className="mb-4 text-sm font-bold text-ink">Account</h3>
           <ul className="space-y-2.5 text-sm text-neutral">
             <li>
+              <Link href="/track" className="hover:text-ink">
+                Track your order
+              </Link>
+            </li>
+            <li>
               <Link href="/account" className="hover:text-ink">
                 My account
               </Link>

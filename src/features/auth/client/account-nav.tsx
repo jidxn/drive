@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, User } from "lucide-react";
+import { Package, ShieldCheck, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/utils";
 
 const LINKS = [
   { href: "/account", label: "Profile", icon: User },
+  { href: "/account/orders", label: "Orders", icon: Package },
   { href: "/account/security", label: "Sign-in & security", icon: ShieldCheck },
 ];
 

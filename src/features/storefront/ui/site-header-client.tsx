@@ -14,7 +14,10 @@ import { cn } from "@/shared/lib/utils";
 
 import { SearchDialog, SearchTrigger } from "./search-dialog";
 
-export const NAV = [{ href: "/shop", label: "Shop parts" }] as const;
+export const NAV = [
+  { href: "/shop", label: "Shop parts" },
+  { href: "/track", label: "Track order" },
+] as const;
 
 export type HeaderUser = {
   name: string | null;

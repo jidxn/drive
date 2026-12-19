@@ -311,6 +311,17 @@ async function MovementsView({ productId, reason }: { productId?: string; reason
                 <p className="truncate text-xs text-neutral">
                   {MOVEMENT_LABEL[m.reason]}
                   {m.note && ` · ${m.note}`}
+                  {m.referenceType === "sale" && m.referenceId && (
+                    <>
+                      {" · "}
+                      <Link
+                        href={`/admin/orders/${m.referenceId}`}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        view order
+                      </Link>
+                    </>
+                  )}
                 </p>
               </div>
               <p
