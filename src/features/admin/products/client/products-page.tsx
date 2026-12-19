@@ -263,7 +263,7 @@ export function ProductsPageClient({
               </Button>
             </DialogClose>
             <Button variant="destructive" loading={isPending} onClick={handleConfirmBulkDelete}>
-              {isPending ? "Deleting…" : "Yes, delete"}
+              Yes, delete
             </Button>
           </DialogFooter>
         </DialogContent>

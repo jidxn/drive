@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, SquarePen, Trash2 } from "lucide-react";
+import { ExternalLink, Plus, SquarePen, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -192,43 +193,50 @@ export function CategoriesManager({ categories, canManage }: { categories: Categ
                   {c.productCount} product{c.productCount === 1 ? "" : "s"} · #{c.sortOrder}
                 </p>
               </div>
-              {canManage && (
-                <div className="flex shrink-0">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Edit ${c.name}`}
-                    onClick={() =>
-                      setEditing({
-                        id: c.id,
-                        key: Date.now(),
-                        draft: {
-                          name: c.name,
-                          description: c.description ?? "",
-                          icon: (CATEGORY_ICONS as readonly string[]).includes(c.icon ?? "")
-                            ? (c.icon as CategoryIconKey)
-                            : null,
-                          sortOrder: c.sortOrder,
-                        },
-                      })
-                    }
-                  >
-                    <SquarePen />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Delete ${c.name}`}
-                    disabled={pending}
-                    onClick={() => {
-                      setDeleteError(null);
-                      setDeleting(c);
-                    }}
-                  >
-                    <Trash2 className="text-danger" />
-                  </Button>
-                </div>
-              )}
+              <div className="flex shrink-0">
+                <Button asChild variant="ghost" size="icon" aria-label={`Open ${c.name} in shop`}>
+                  <Link href={`/shop/c/${c.slug}`} target="_blank">
+                    <ExternalLink />
+                  </Link>
+                </Button>
+                {canManage && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Edit ${c.name}`}
+                      onClick={() =>
+                        setEditing({
+                          id: c.id,
+                          key: Date.now(),
+                          draft: {
+                            name: c.name,
+                            description: c.description ?? "",
+                            icon: (CATEGORY_ICONS as readonly string[]).includes(c.icon ?? "")
+                              ? (c.icon as CategoryIconKey)
+                              : null,
+                            sortOrder: c.sortOrder,
+                          },
+                        })
+                      }
+                    >
+                      <SquarePen />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete ${c.name}`}
+                      disabled={pending}
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeleting(c);
+                      }}
+                    >
+                      <Trash2 className="text-danger" />
+                    </Button>
+                  </>
+                )}
+              </div>
             </li>
           ))}
         </ul>

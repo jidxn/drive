@@ -75,13 +75,23 @@ function Button({
   return (
     <Comp
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, shape, className }))}
+      className={cn("relative", buttonVariants({ variant, size, shape, className }))}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && <Loader className="animate-spin" />}
-      {children}
+      {loading ? (
+        <>
+          <span className="invisible inline-flex items-center gap-2" aria-hidden>
+            {children}
+          </span>
+          <span className="absolute inset-0 grid place-items-center">
+            <Loader className="size-4 animate-spin" />
+          </span>
+        </>
+      ) : (
+        children
+      )}
     </Comp>
   );
 }

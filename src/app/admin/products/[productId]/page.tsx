@@ -1,4 +1,4 @@
-import { BadgeCheck, Box, EyeOff, SquarePen, Star } from "lucide-react";
+import { BadgeCheck, Box, ExternalLink, EyeOff, SquarePen, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,6 +85,13 @@ async function ProductDetailSection({ params }: { params: Promise<{ productId: s
           {product.name}
         </PageTitle>
         <PageAction>
+          {product.isActive && (
+            <Button asChild variant="ghost">
+              <Link href={`/shop/p/${product.slug}`} target="_blank">
+                <ExternalLink /> View in shop
+              </Link>
+            </Button>
+          )}
           {staff.permissions.has("inventory.adjust") && (
             <AdjustStockDialog productId={product.id} productName={product.name} currentQuantity={product.quantity} />
           )}

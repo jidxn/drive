@@ -1,4 +1,7 @@
-import { SiteHeader } from "@/shared/components/app/site-header";
+import { Suspense } from "react";
+
+import { SiteFooter } from "@/features/storefront/ui/site-footer";
+import { SiteHeader } from "@/features/storefront/ui/site-header";
 
 export default function StorefrontLayout({ children }: LayoutProps<"/">) {
   return (
@@ -13,6 +16,9 @@ export default function StorefrontLayout({ children }: LayoutProps<"/">) {
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
+      <Suspense fallback={null}>
+        <SiteFooter />
+      </Suspense>
     </div>
   );
 }
