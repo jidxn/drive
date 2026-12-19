@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, PackagePlus, Sparkles } from "lucide-react";
+import { Loader, PackagePlus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -251,7 +251,7 @@ export function ProductForm({
                     disabled={isGenerating}
                     className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {isGenerating ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
+                    {isGenerating ? <Loader className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
                     {isGenerating ? "Writing…" : "Write with AI"}
                   </button>
                   <span
@@ -453,8 +453,11 @@ export function ProductForm({
             </div>
             {isEdit && (
               <p className="mt-3 text-xs text-neutral">
-                Changing stock here is logged as a manual adjustment. You can also adjust stock with a reason from the
-                product page.
+                Changing stock here is logged as a manual adjustment. For stock-takes, damages or full history, use{" "}
+                <Link href="/admin/inventory" className="font-semibold text-primary hover:underline">
+                  Inventory
+                </Link>
+                .
               </p>
             )}
           </Panel>

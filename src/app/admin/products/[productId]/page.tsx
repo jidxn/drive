@@ -245,6 +245,12 @@ async function ProductDetailSection({ params }: { params: Promise<{ productId: s
                 ))}
               </ul>
             )}
+            <Link
+              href={`/admin/inventory?product=${product.id}`}
+              className="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
+            >
+              Full history →
+            </Link>
           </SectionCard>
         </div>
       </div>

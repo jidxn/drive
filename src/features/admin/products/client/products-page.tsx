@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Package, PlusCircle, Search, Tags, Trash2 } from "lucide-react";
+import { Boxes, Download, Package, PlusCircle, Search, Tags, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -151,6 +151,11 @@ export function ProductsPageClient({
           <Button asChild variant="ghost">
             <Link href="/admin/products/categories">
               <Tags /> Categories
+            </Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/admin/inventory">
+              <Boxes /> Inventory
             </Link>
           </Button>
           <Popover open={exportOpen} onOpenChange={setExportOpen}>

@@ -35,7 +35,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { href: "/admin", label: "Overview", icon: "home", exact: true },
       { href: "/admin/products", label: "Products", icon: "box", permission: "products.read" },
-      { href: "/admin/inventory", label: "Inventory", icon: "boxes", permission: "products.read", soon: true },
+      { href: "/admin/inventory", label: "Inventory", icon: "boxes", permission: "products.read" },
       { href: "/admin/orders", label: "Orders", icon: "bag", permission: "orders.read", soon: true },
       { href: "/admin/customers", label: "Customers", icon: "users", permission: "customers.manage", soon: true },
     ],

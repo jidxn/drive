@@ -26,6 +26,7 @@ export type ProductActionResult<T = undefined> =
 
 function revalidateCatalog(productId?: string) {
   revalidatePath("/admin/products");
+  revalidatePath("/admin/inventory");
   if (productId) revalidatePath(`/admin/products/${productId}`);
   updateTag("catalog");
 }

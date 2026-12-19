@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { Loader } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -80,7 +80,7 @@ function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && <Loader2 className="animate-spin" />}
+      {loading && <Loader className="animate-spin" />}
       {children}
     </Comp>
   );
